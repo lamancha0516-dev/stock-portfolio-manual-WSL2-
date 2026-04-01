@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐧 WSL2 Linux 환경 전환 가이드 — 주식 포트폴리오 대시보드</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    background: #0f1117;
+    color: #e0e0e0;
+    line-height: 1.7;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1a2c1a 0%, #0d2410 50%, #1a2c1a 100%);
+    padding: 60px 40px;
+    text-align: center;
+    border-bottom: 2px solid #2a5c2a;
+  }
+  .hero h1 { font-size: 2.4rem; color: #fff; margin-bottom: 12px; }
+  .hero h1 span { color: #69f0ae; }
+  .hero p { color: #90a4ae; font-size: 1.05rem; max-width: 720px; margin: 0 auto; }
+  .badge-hero {
+    display: inline-block;
+    background: #1b5e20;
+    border: 1px solid #69f0ae;
+    color: #69f0ae;
+    font-size: 0.85rem;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 14px;
+    font-weight: 600;
+  }
+  /* 목차 */
+  .toc {
+    background: #161b2e;
+    border: 1px solid #2a3a5c;
+    border-radius: 12px;
+    padding: 28px 36px;
+    margin: 36px auto;
+    max-width: 860px;
+  }
+  .toc h2 { color: #69f0ae; font-size: 1.2rem; margin-bottom: 16px; }
+  .toc ol { padding-left: 24px; }
+  .toc li { margin-bottom: 8px; }
+  .toc a { color: #90caf9; text-decoration: none; }
+  .toc a:hover { color: #69f0ae; text-decoration: underline; }
+  /* 컨테이너 */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+  /* 섹션 */
+  .section {
+    background: #161b2e;
+    border: 1px solid #2a3a5c;
+    border-radius: 14px;
+    padding: 36px;
+    margin-bottom: 36px;
+  }
+  .section-num {
+    display: inline-block;
+    background: linear-gradient(135deg, #1b5e20, #69f0ae);
+    color: #000;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .section h2 {
+    font-size: 1.5rem;
+    color: #e8f5e9;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2a3a5c;
+  }
+  .section h3 { font-size: 1.1rem; color: #69f0ae; margin: 24px 0 10px; }
+  .section h4 { font-size: 1rem; color: #a5d6a7; margin: 16px 0 8px; }
+  .section p { margin-bottom: 12px; color: #cfd8dc; }
+  /* 스텝 */
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: #1a2138;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    background: #1b5e20;
+    color: #69f0ae;
+    font-weight: 700;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    border: 1px solid #69f0ae;
+  }
+  .step-content { flex: 1; }
+  .step-content strong { color: #e8f5e9; }
+  /* 코드 */
+  pre {
+    background: #0d1117;
+    border: 1px solid #2a5c2a;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.88rem;
+    color: #a8ff78;
+    overflow-x: auto;
+    margin: 10px 0 16px;
+    line-height: 1.5;
+  }
+  pre .comment { color: #546e7a; }
+  pre .cmd { color: #69f0ae; }
+  pre .prompt { color: #f9a825; }
+  pre .path { color: #80cbc4; }
+  /* 인라인 코드 */
+  code {
+    background: #1a2e1a;
+    color: #69f0ae;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.9em;
+  }
+  /* 박스들 */
+  .tip {
+    background: #1a2e1a;
+    border-left: 4px solid #66bb6a;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #a5d6a7;
+    font-size: 0.92rem;
+  }
+  .warn {
+    background: #2e1a1a;
+    border-left: 4px solid #ef5350;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #ef9a9a;
+    font-size: 0.92rem;
+  }
+  .info {
+    background: #1a2438;
+    border-left: 4px solid #42a5f5;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #90caf9;
+    font-size: 0.92rem;
+  }
+  .success {
+    background: #1a2e1a;
+    border-left: 4px solid #69f0ae;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    color: #a5d6a7;
+    font-size: 0.92rem;
+  }
+  /* 비교 카드 */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .compare-card {
+    background: #1a2138;
+    border: 1px solid #2a3a5c;
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .compare-card.win { border-top: 3px solid #1565c0; }
+  .compare-card.linux { border-top: 3px solid #69f0ae; }
+  .compare-card h4 { font-size: 1rem; margin-bottom: 10px; }
+  .compare-card.win h4 { color: #90caf9; }
+  .compare-card.linux h4 { color: #69f0ae; }
+  .compare-card p { color: #90a4ae; font-size: 0.88rem; margin: 0; }
+  /* 프롬프트 */
+  .prompt-box {
+    background: #0d1b2a;
+    border-left: 4px solid #69f0ae;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-size: 0.92rem;
+    color: #b3e5fc;
+    white-space: pre-wrap;
+    line-height: 1.6;
+  }
+  .prompt-label {
+    font-size: 0.75rem;
+    color: #69f0ae;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  /* 테이블 */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  th { background: #1b5e20; color: #fff; padding: 10px 14px; text-align: left; }
+  td { background: #1a2138; border-bottom: 1px solid #2a3a5c; padding: 9px 14px; color: #cfd8dc; }
+  tr:hover td { background: #1e2a45; }
+  /* 라이브러리 그리드 */
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 16px 0; }
+  .lib-card { background: #1a2138; border: 1px solid #2a3a5c; border-radius: 10px; padding: 16px; }
+  .lib-card h4 { color: #69f0ae; margin-bottom: 6px; font-size: 1rem; }
+  .lib-card p { color: #90a4ae; font-size: 0.85rem; margin: 0; }
+  /* 구분선 */
+  hr { border: none; border-top: 1px solid #2a3a5c; margin: 24px 0; }
+  /* kbd */
+  kbd {
+    background: #263238;
+    border: 1px solid #546e7a;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 0.85em;
+    font-family: 'Consolas', monospace;
+    color: #eceff1;
+  }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.6rem; }
+    .section { padding: 20px; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="hero">
+  <h1>🐧 <span>WSL2 Linux</span> 환경 전환 가이드</h1>
+  <p>Windows에서 Linux 기반(WSL2)으로 전환하여 주식 포트폴리오 대시보드를 한 단계 업그레이드하는 완전 안내서</p>
+  <div class="badge-hero">Windows 11/10 + WSL2 + Ubuntu + Streamlit</div>
+</div>
+
+<div class="container">
+
+<!-- 목차 -->
+<div class="toc">
+  <h2>📋 목차</h2>
+  <ol>
+    <li><a href="#s1">🤔 왜 WSL2 Linux로 전환하나요?</a></li>
+    <li><a href="#s2">⚙️ WSL2 설치 및 Ubuntu 세팅</a></li>
+    <li><a href="#s3">🐍 Linux 내 Python 환경 구성</a></li>
+    <li><a href="#s4">📁 파일 이전 및 경로 설정</a></li>
+    <li><a href="#s5">🚀 WSL2에서 대시보드 실행하기</a></li>
+    <li><a href="#s6">🔁 Windows ↔ Linux 파일 연동</a></li>
+    <li><a href="#s7">🛠️ 자주 발생하는 문제와 해결법</a></li>
+  </ol>
+</div>
+
+<!-- ===== SECTION 1: 왜 WSL2인가 ===== -->
+<div class="section" id="s1">
+  <div class="section-num">STEP 1</div>
+  <h2>🤔 왜 WSL2 Linux로 전환하나요?</h2>
+
+  <p>기존에는 <strong>Windows 환경에서 Python + Streamlit</strong>을 직접 실행했습니다. WSL2(Windows Subsystem for Linux 2)를 사용하면 Windows 안에서 <strong>실제 Linux(Ubuntu)를 실행</strong>하면서 두 환경의 장점을 모두 활용할 수 있습니다.</p>
+
+  <div class="compare-grid">
+    <div class="compare-card win">
+      <h4>🪟 기존 Windows 방식</h4>
+      <p>
+        • Python 경로 충돌 가능성<br>
+        • 라이브러리 설치 시 가끔 권한 문제<br>
+        • 패키지 버전 관리가 복잡<br>
+        • 배치파일(.bat)로 실행
+      </p>
+    </div>
+    <div class="compare-card linux">
+      <h4>🐧 WSL2 Linux 방식</h4>
+      <p>
+        • Python 환경이 깔끔하게 분리됨<br>
+        • 패키지 설치/관리가 안정적<br>
+        • 서버 배포 환경과 동일해 코드 호환성 높음<br>
+        • VS Code에서 원격으로 편집 가능
+      </p>
+    </div>
+  </div>
+
+  <div class="info">
+    ℹ️ <strong>WSL2란?</strong><br>
+    Windows 10/11 안에 가상 Linux 커널을 내장한 기능입니다. 별도 프로그램 설치 없이 Windows 기능만으로 Ubuntu 등 Linux를 실행할 수 있으며, Windows 파일시스템과 자유롭게 파일을 주고받을 수 있습니다.
+  </div>
+</div>
+
+<!-- ===== SECTION 2: WSL2 설치 ===== -->
+<div class="section" id="s2">
+  <div class="section-num">STEP 2</div>
+  <h2>⚙️ WSL2 설치 및 Ubuntu 세팅</h2>
+
+  <h3>2-1. WSL2 기능 활성화</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <strong>PowerShell을 관리자 권한으로 실행:</strong><br>
+      시작 버튼 → "PowerShell" 검색 → 마우스 우클릭 → <strong>"관리자 권한으로 실행"</strong>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <strong>WSL 설치 명령어 실행:</strong>
+      <pre><span class="comment"># Ubuntu가 기본 배포판으로 같이 설치됩니다</span>
+<span class="cmd">wsl --install</span></pre>
+      완료 후 <strong>컴퓨터를 재시작</strong>합니다.
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <strong>재시작 후 Ubuntu 초기 세팅:</strong><br>
+      재시작하면 Ubuntu 터미널이 자동으로 열립니다. Linux 사용자 이름과 비밀번호를 설정하세요.<br>
+      (이 비밀번호는 Linux 전용이며 Windows 비밀번호와 달라도 됩니다)
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <strong>설치 확인:</strong>
+      <pre><span class="comment"># 설치된 WSL 목록 및 버전 확인</span>
+<span class="cmd">wsl --list --verbose</span>
+<span class="comment"># Ubuntu가 VERSION 2로 표시되면 성공</span></pre>
+    </div>
+  </div>
+
+  <h3>2-2. Ubuntu 패키지 업데이트</h3>
+  <p>WSL Ubuntu 터미널을 열고 아래 명령어로 시스템을 최신 상태로 업데이트합니다.</p>
+  <pre><span class="comment"># 패키지 목록 업데이트 + 업그레이드</span>
+<span class="cmd">sudo apt update && sudo apt upgrade -y</span></pre>
+
+  <div class="tip">
+    💡 Ubuntu 터미널은 시작 메뉴에서 "Ubuntu"를 검색하거나, PowerShell에서 <code>wsl</code>을 입력하면 열 수 있습니다.
+  </div>
+
+  <h3>2-3. VS Code와 WSL2 연동 (원격 편집)</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <strong>VS Code Extension 설치:</strong><br>
+      VS Code → Extensions → <strong>"WSL"</strong> 검색 → Microsoft 제공 "WSL" 확장 설치
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <strong>WSL에서 VS Code 열기:</strong><br>
+      Ubuntu 터미널에서 프로젝트 폴더로 이동 후:
+      <pre><span class="cmd">code .</span></pre>
+      VS Code가 Linux 환경에 연결된 상태로 열립니다. 왼쪽 하단에 <code>WSL: Ubuntu</code> 표시가 나타납니다.
+    </div>
+  </div>
+
+  <div class="success">
+    ✅ <strong>성공 확인:</strong> VS Code 왼쪽 하단 모서리에 파란색 배경에 <code>WSL: Ubuntu</code>라고 표시되면 Linux 환경에서 편집 중인 것입니다.
+  </div>
+</div>
+
+<!-- ===== SECTION 3: Python 환경 구성 ===== -->
+<div class="section" id="s3">
+  <div class="section-num">STEP 3</div>
+  <h2>🐍 Linux 내 Python 환경 구성</h2>
+
+  <h3>3-1. Python 설치 확인 및 pip 설치</h3>
+  <p>Ubuntu에는 Python이 기본으로 포함되어 있지만, pip는 별도로 설치해야 합니다.</p>
+  <pre><span class="comment"># Python 버전 확인</span>
+<span class="cmd">python3 --version</span>
+
+<span class="comment"># pip 설치</span>
+<span class="cmd">sudo apt install python3-pip -y</span>
+
+<span class="comment"># pip 버전 확인</span>
+<span class="cmd">pip3 --version</span></pre>
+
+  <div class="info">
+    ℹ️ Linux에서는 <code>python</code> 대신 <code>python3</code>, <code>pip</code> 대신 <code>pip3</code>를 사용합니다. (python3를 python으로 단축하는 방법은 아래에 설명합니다)
+  </div>
+
+  <h3>3-2. 가상환경(venv) 설정 — 권장</h3>
+  <p>가상환경을 만들면 프로젝트별로 라이브러리가 독립적으로 관리됩니다. 충돌 없이 깔끔하게 관리할 수 있어 <strong>강력 권장</strong>합니다.</p>
+  <pre><span class="comment"># 가상환경 패키지 설치</span>
+<span class="cmd">sudo apt install python3-venv -y</span>
+
+<span class="comment"># 프로젝트 폴더로 이동 (Linux 경로)</span>
+<span class="cmd">cd ~/stock</span>
+
+<span class="comment"># 가상환경 생성 (이름: venv)</span>
+<span class="cmd">python3 -m venv venv</span>
+
+<span class="comment"># 가상환경 활성화</span>
+<span class="cmd">source venv/bin/activate</span>
+
+<span class="comment"># 활성화 확인: 터미널 앞에 (venv) 표시가 생기면 성공</span>
+<span class="prompt">(venv) user@PC:~/stock$</span></pre>
+
+  <div class="tip">
+    💡 <strong>가상환경 비활성화:</strong> 작업을 마치고 나올 때는 <code>deactivate</code>를 입력합니다.<br>
+    💡 <strong>다음에 다시 활성화할 때:</strong> 프로젝트 폴더에서 <code>source venv/bin/activate</code>를 입력합니다.
+  </div>
+
+  <h3>3-3. 필수 라이브러리 설치</h3>
+  <pre><span class="comment"># 가상환경이 활성화된 상태에서 설치</span>
+<span class="cmd">pip install streamlit pandas openpyxl yfinance plotly requests</span>
+
+<span class="comment"># 한국 금융 데이터 라이브러리</span>
+<span class="cmd">pip install FinanceDataReader</span>
+
+<span class="comment"># 설치 확인</span>
+<span class="cmd">pip list</span></pre>
+
+  <div class="warn">
+    ⚠️ <strong>가상환경을 반드시 먼저 활성화</strong>한 후 pip install을 실행하세요. 활성화하지 않으면 시스템 전체에 설치되어 나중에 충돌이 생길 수 있습니다.
+  </div>
+
+  <h3>3-4. requirements.txt로 한 번에 설치하기</h3>
+  <p>필요한 라이브러리를 파일로 저장해두면 나중에 다른 컴퓨터에서도 한 줄로 설치할 수 있습니다.</p>
+  <pre><span class="comment"># 현재 설치된 라이브러리 목록을 파일로 저장</span>
+<span class="cmd">pip freeze > requirements.txt</span>
+
+<span class="comment"># 다른 환경에서 한 번에 설치할 때</span>
+<span class="cmd">pip install -r requirements.txt</span></pre>
+</div>
+
+<!-- ===== SECTION 4: 파일 이전 ===== -->
+<div class="section" id="s4">
+  <div class="section-num">STEP 4</div>
+  <h2>📁 파일 이전 및 경로 설정</h2>
+
+  <h3>4-1. Windows ↔ Linux 파일 경로 이해하기</h3>
+  <p>WSL2에서는 Windows 드라이브를 <code>/mnt/</code> 경로를 통해 접근할 수 있습니다.</p>
+
+  <table>
+    <tr><th>Windows 경로</th><th>WSL2 Linux 경로</th></tr>
+    <tr><td><code>C:\Vibe coding\stock</code></td><td><code>/mnt/c/Vibe coding/stock</code></td></tr>
+    <tr><td><code>C:\Users\사용자명\Desktop</code></td><td><code>/mnt/c/Users/사용자명/Desktop</code></td></tr>
+    <tr><td>Linux 홈 폴더 <code>~</code></td><td><code>/home/리눅스사용자명</code></td></tr>
+  </table>
+
+  <div class="info">
+    ℹ️ <strong>어느 경로에 파일을 두는 게 좋나요?</strong><br>
+    성능 면에서는 Linux 홈 폴더(<code>~/stock</code>)에 두는 게 빠릅니다.<br>
+    Windows 탐색기에서도 편집하려면 <code>/mnt/c/</code> 경로를 사용하면 됩니다.<br>
+    <strong>엑셀 파일(.xlsx)은 Windows에서 직접 편집하는 경우가 많으므로 /mnt/c/ 경로가 편리합니다.</strong>
+  </div>
+
+  <h3>4-2. 방법 A — 기존 Windows 폴더를 그대로 사용 (권장)</h3>
+  <p>파일을 복사하지 않고 기존 Windows 경로를 그대로 Linux에서 사용하는 방법입니다. 엑셀 파일을 Windows에서 수정하면 Linux 앱에 즉시 반영됩니다.</p>
+  <pre><span class="comment"># WSL2 터미널에서 기존 Windows 경로로 이동</span>
+<span class="cmd">cd "/mnt/c/Vibe coding/stock"</span>
+
+<span class="comment"># 파일 목록 확인</span>
+<span class="cmd">ls -la</span>
+
+<span class="comment"># VS Code로 해당 폴더 열기</span>
+<span class="cmd">code .</span></pre>
+
+  <h3>4-3. 방법 B — Linux 홈에 복사 (속도 우선)</h3>
+  <pre><span class="comment"># Linux 홈에 stock 폴더 생성</span>
+<span class="cmd">mkdir ~/stock</span>
+
+<span class="comment"># Windows에서 Linux로 파일 복사</span>
+<span class="cmd">cp "/mnt/c/Vibe coding/stock/app.py" ~/stock/
+cp "/mnt/c/Vibe coding/stock/나의포트폴리오.xlsx" ~/stock/
+cp "/mnt/c/Vibe coding/stock/portfolio2.xlsx" ~/stock/</span>
+
+<span class="comment"># Linux 경로로 이동</span>
+<span class="cmd">cd ~/stock</span></pre>
+
+  <h3>4-4. app.py 파일 경로 수정 (필요한 경우)</h3>
+  <p>app.py 내부의 파일 경로가 Windows 절대경로로 하드코딩되어 있다면 Linux 경로로 바꿔야 합니다.</p>
+  <pre><span class="comment"># app.py에서 파일 경로를 상대경로로 사용하면 자동으로 현재 폴더 기준으로 읽음</span>
+<span class="comment"># 아래처럼 상대경로를 사용하는 게 Windows/Linux 공용으로 안전합니다</span>
+
+<span class="prompt">file_path = "나의포트폴리오.xlsx"      # ✅ 상대경로 - 어느 OS에서도 동작
+portfolio2_path = "portfolio2.xlsx"   # ✅ 상대경로 - 어느 OS에서도 동작</span></pre>
+  <div class="tip">
+    💡 app.py를 <strong>streamlit run app.py를 실행하는 폴더</strong>에 엑셀 파일들과 함께 두면, 상대경로만으로 정상 동작합니다.
+  </div>
+</div>
+
+<!-- ===== SECTION 5: 실행 ===== -->
+<div class="section" id="s5">
+  <div class="section-num">STEP 5</div>
+  <h2>🚀 WSL2에서 대시보드 실행하기</h2>
+
+  <h3>5-1. 기본 실행 순서</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <strong>Ubuntu 터미널 열기</strong> (시작 메뉴 → Ubuntu 검색)
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <strong>프로젝트 폴더로 이동</strong>
+      <pre><span class="cmd">cd ~/stock</span>
+<span class="comment"># 또는 Windows 경로를 사용하는 경우:</span>
+<span class="cmd">cd "/mnt/c/Vibe coding/stock"</span></pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <strong>가상환경 활성화</strong>
+      <pre><span class="cmd">source venv/bin/activate</span></pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <strong>Streamlit 실행</strong>
+      <pre><span class="cmd">streamlit run app.py</span></pre>
+      터미널에 <code>Local URL: http://localhost:8501</code>이 표시됩니다.
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content">
+      <strong>브라우저에서 접속</strong><br>
+      Windows 브라우저(Chrome 등)를 열고 주소창에 입력:
+      <pre><span class="path">http://localhost:8501</span></pre>
+      WSL2에서 실행한 Streamlit이 Windows 브라우저에서 자동으로 보입니다.
+    </div>
+  </div>
+
+  <hr>
+
+  <h3>5-2. 쉘 스크립트로 원클릭 실행 만들기</h3>
+  <p>Windows의 배치파일(.bat)처럼 Linux에서는 <strong>쉘 스크립트(.sh)</strong>로 실행을 자동화합니다.</p>
+  <pre><span class="comment"># run.sh 파일 생성</span>
+<span class="cmd">nano ~/stock/run.sh</span></pre>
+
+  <p>아래 내용을 입력하고 <kbd>Ctrl+X</kbd> → <kbd>Y</kbd> → <kbd>Enter</kbd>로 저장하세요:</p>
+  <pre><span class="prompt">#!/bin/bash
+# 주식 포트폴리오 대시보드 실행 스크립트
+
+cd ~/stock
+source venv/bin/activate
+echo "🚀 대시보드를 시작합니다..."
+echo "브라우저에서 http://localhost:8501 접속하세요"
+streamlit run app.py</span></pre>
+
+  <pre><span class="comment"># 실행 권한 부여</span>
+<span class="cmd">chmod +x ~/stock/run.sh</span>
+
+<span class="comment"># 실행</span>
+<span class="cmd">~/stock/run.sh</span></pre>
+
+  <h3>5-3. Windows 바탕화면에서 클릭으로 실행 (편의 기능)</h3>
+  <p>Windows 배치파일을 만들어 더블클릭으로 WSL2 안의 Streamlit을 실행할 수 있습니다.</p>
+  <p>Windows 탐색기에서 <code>나의포트폴리오_WSL.bat</code> 파일을 만들어 아래 내용을 저장하세요:</p>
+  <pre><span class="prompt">@echo off
+chcp 65001 > nul
+title 주식 포트폴리오 대시보드 (WSL2)
+
+echo ========================================================
+echo 📊 포트폴리오 대시보드를 WSL2에서 가동합니다...
+echo 잠시 후 브라우저에서 http://localhost:8501 을 열어주세요.
+echo ========================================================
+
+wsl bash -c "cd ~/stock && source venv/bin/activate && streamlit run app.py"
+
+pause</span></pre>
+</div>
+
+<!-- ===== SECTION 6: 파일 연동 ===== -->
+<div class="section" id="s6">
+  <div class="section-num">STEP 6</div>
+  <h2>🔁 Windows ↔ Linux 파일 연동</h2>
+
+  <h3>6-1. Windows 탐색기에서 Linux 파일 보기</h3>
+  <p>Windows 탐색기 주소창에 아래를 입력하면 Linux 홈 폴더를 파일 탐색기로 볼 수 있습니다.</p>
+  <pre><span class="path">\\wsl$\Ubuntu\home\리눅스사용자명\stock</span></pre>
+  <div class="tip">
+    💡 탐색기 주소창에서 <code>\\wsl$</code>를 입력하면 설치된 Linux 배포판 목록이 보입니다.
+  </div>
+
+  <h3>6-2. 엑셀 파일 운용 전략</h3>
+  <div class="lib-grid">
+    <div class="lib-card">
+      <h4>🪟 Windows에서 편집</h4>
+      <p>나의포트폴리오.xlsx를 Excel로 수정한 후 저장하면 Linux 앱이 다음 실행 시 자동으로 반영합니다.</p>
+    </div>
+    <div class="lib-card">
+      <h4>🐧 Linux에서 읽기</h4>
+      <p>대시보드(app.py)는 Linux에서 실행되지만 <code>/mnt/c/</code> 경로로 Windows 파일을 직접 읽을 수 있습니다.</p>
+    </div>
+    <div class="lib-card">
+      <h4>🔄 자동 동기화</h4>
+      <p>app.py에 구현된 portfolio2.xlsx 자동 갱신 기능은 WSL2에서도 그대로 동작합니다.</p>
+    </div>
+  </div>
+
+  <h3>6-3. GitHub 연동 (WSL2에서 Git 사용)</h3>
+  <pre><span class="comment"># Git 설치 (처음 1회)</span>
+<span class="cmd">sudo apt install git -y</span>
+
+<span class="comment"># GitHub 사용자 설정 (처음 1회)</span>
+<span class="cmd">git config --global user.name "본인이름"
+git config --global user.email "본인이메일@gmail.com"</span>
+
+<span class="comment"># 프로젝트 폴더에서 변경사항 저장</span>
+<span class="cmd">git add .
+git commit -m "WSL2 환경으로 전환 및 기능 추가"
+git push</span></pre>
+
+  <div class="warn">
+    ⚠️ <code>나의포트폴리오.xlsx</code>는 개인 자산 정보가 담겨 있으므로 <code>.gitignore</code>에 반드시 추가하세요:<br>
+    <code>echo "나의포트폴리오.xlsx" >> .gitignore</code>
+  </div>
+</div>
+
+<!-- ===== SECTION 7: 문제 해결 ===== -->
+<div class="section" id="s7">
+  <div class="section-num">STEP 7</div>
+  <h2>🛠️ 자주 발생하는 문제와 해결법</h2>
+
+  <h3>7-1. 오류 상황별 해결법</h3>
+  <table>
+    <tr><th>증상</th><th>원인</th><th>해결법</th></tr>
+    <tr>
+      <td><code>wsl --install</code> 명령어가 없음</td>
+      <td>Windows 버전이 낮음</td>
+      <td>Windows Update로 최신 버전 업데이트 (21H2 이상 필요)</td>
+    </tr>
+    <tr>
+      <td><code>streamlit: command not found</code></td>
+      <td>가상환경 미활성화 또는 미설치</td>
+      <td><code>source venv/bin/activate</code> 후 <code>pip install streamlit</code></td>
+    </tr>
+    <tr>
+      <td>브라우저에서 localhost:8501 안 열림</td>
+      <td>방화벽 또는 포트 미개방</td>
+      <td>Windows Defender 방화벽에서 8501 포트 허용, 또는 <code>streamlit run app.py --server.port 8080</code>으로 포트 변경</td>
+    </tr>
+    <tr>
+      <td>엑셀 파일을 읽지 못함</td>
+      <td>한글 경로 또는 권한 문제</td>
+      <td>경로에 따옴표 추가: <code>cd "/mnt/c/Vibe coding/stock"</code></td>
+    </tr>
+    <tr>
+      <td><code>ModuleNotFoundError</code></td>
+      <td>가상환경 미활성화 상태에서 실행</td>
+      <td><code>source venv/bin/activate</code> 후 재실행</td>
+    </tr>
+    <tr>
+      <td>VS Code에서 <code>WSL: Ubuntu</code>가 안 보임</td>
+      <td>WSL Extension 미설치</td>
+      <td>Extensions에서 "WSL" 검색 후 Microsoft 제공 확장 설치</td>
+    </tr>
+    <tr>
+      <td>파일 저장해도 앱에 반영 안 됨</td>
+      <td><code>/mnt/c/</code> 경로 캐시 문제</td>
+      <td>Streamlit에서 <kbd>R</kbd> 키 눌러 새로고침, 또는 <code>--server.runOnSave=true</code> 옵션 사용</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <h3>7-2. WSL2 자주 쓰는 Linux 명령어 치트시트</h3>
+  <table>
+    <tr><th>명령어</th><th>의미</th><th>예시</th></tr>
+    <tr><td><code>cd 경로</code></td><td>폴더 이동</td><td><code>cd ~/stock</code></td></tr>
+    <tr><td><code>ls -la</code></td><td>파일 목록 (상세)</td><td><code>ls -la ~/stock</code></td></tr>
+    <tr><td><code>pwd</code></td><td>현재 위치 확인</td><td><code>pwd</code></td></tr>
+    <tr><td><code>cp 원본 대상</code></td><td>파일 복사</td><td><code>cp app.py app_backup.py</code></td></tr>
+    <tr><td><code>mv 원본 대상</code></td><td>파일 이동/이름변경</td><td><code>mv old.py new.py</code></td></tr>
+    <tr><td><code>cat 파일명</code></td><td>파일 내용 출력</td><td><code>cat requirements.txt</code></td></tr>
+    <tr><td><code>source venv/bin/activate</code></td><td>가상환경 활성화</td><td>—</td></tr>
+    <tr><td><code>deactivate</code></td><td>가상환경 비활성화</td><td>—</td></tr>
+    <tr><td><code>Ctrl + C</code></td><td>실행 중인 프로그램 종료</td><td>Streamlit 종료 시</td></tr>
+  </table>
+
+  <hr>
+
+  <h3>7-3. Antigravity에서 WSL2 관련 바이브코딩 프롬프트</h3>
+
+  <div class="prompt-label">📝 프롬프트 예시 1 — WSL2 경로 오류 해결</div>
+  <div class="prompt-box">WSL2 Ubuntu 환경에서 app.py를 실행하면 나의포트폴리오.xlsx를 찾지 못한다는 에러가 나.
+현재 파일은 Windows 경로 C:\Vibe coding\stock에 있어.
+
+WSL2에서의 올바른 경로(/mnt/c/Vibe coding/stock)로 파일을 읽도록
+app.py의 파일 경로 부분을 수정해줘.
+그리고 Windows와 Linux 어느 환경에서 실행해도 자동으로 경로를 감지하게 해줘.</div>
+
+  <div class="prompt-label">📝 프롬프트 예시 2 — requirements.txt 생성 요청</div>
+  <div class="prompt-box">현재 app.py에서 import하는 모든 라이브러리를 분석해서
+requirements.txt 파일을 만들어줘.
+각 라이브러리에 현재 설치 버전도 포함해줘.
+stock 폴더에 requirements.txt로 저장해줘.</div>
+
+  <div class="prompt-label">📝 프롬프트 예시 3 — 실행 스크립트 자동화</div>
+  <div class="prompt-box">WSL2 Ubuntu에서 대시보드를 한 번에 실행하는 스크립트를 만들어줘.
+
+run.sh 내용:
+1. ~/stock 폴더로 이동
+2. venv 가상환경 활성화
+3. streamlit run app.py 실행
+4. 실행 중 에러 발생 시 로그 출력
+
+그리고 Windows에서 더블클릭으로 이 스크립트를 실행하는 .bat 파일도 만들어줘.</div>
+
+  <div class="prompt-label">📝 프롬프트 예시 4 — app_WIN용.py와 app.py 차이 통합</div>
+  <div class="prompt-box">stock 폴더에 app.py와 app_WIN용.py 두 파일이 있어.
+두 파일을 비교해서 차이점을 알려줘.
+
+그리고 Windows와 Linux(WSL2) 어느 환경에서도 동작하는
+하나의 통합 app.py로 합쳐줘.
+OS 감지는 import sys; sys.platform으로 하면 돼.</div>
+
+  <div class="success">
+    ✅ <strong>WSL2 전환 완료 체크리스트</strong><br>
+    ☑ WSL2 설치 및 Ubuntu 18.04/20.04/22.04 설정<br>
+    ☑ VS Code + WSL Extension 연동 (하단에 "WSL: Ubuntu" 표시)<br>
+    ☑ Python 가상환경(venv) 생성 및 라이브러리 설치<br>
+    ☑ 엑셀 파일 경로 확인 (상대경로 or /mnt/c/ 경로)<br>
+    ☑ localhost:8501 에서 대시보드 정상 접속
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div style="text-align:center;padding:30px;color:#546e7a;font-size:0.85rem;">
+  Made with 🐧 | WSL2 Linux 환경 전환 가이드 — 주식 포트폴리오 대시보드
+</div>
+
+</body>
+</html>
